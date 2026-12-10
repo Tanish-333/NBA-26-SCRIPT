@@ -23,9 +23,9 @@
 //   CIRCLE             = Square auto green on / off (R3 always works)
 //   R2                 = tired mode on / off (low stamina, releases 20 ms later)
 //   TOUCHPAD           = off-dribble mode on / off (shots right after a dribble move use MOVING timing)
-// PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen,
+// PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen (default, go-to = LaVine),
 //          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big,
-//          7 TEST (numbers from other scripts), 8 6'8 SG ZACH LAVINE (default)
+//          7 TEST (numbers from other scripts)
 // 1 short buzz = changed. 1 long buzz = script turned off.
 // =====================================================
 
@@ -37,7 +37,7 @@ define AUTO_GREEN = TRUE;
 
 define SHOT_BTN = PS5_SQUARE;
 define OUT_STICK = TRUE;   // TRUE = script shoots with the right stick (pro stick). FALSE = script shoots with Square.
-define PRESETS  = 9;
+define PRESETS  = 8;
 define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
 define DEEP_OFF  = 40;    // ms added in deep mode (behind half court, longer shot)
 define TIRED_OFF = 20;    // ms added when tired mode is on (low stamina = slower shot)
@@ -65,7 +65,7 @@ int tired;         // 1 = low stamina mode, release a bit later
 int drib_mode;     // 1 = shots right after a dribble move use MOVING timing
 int drib_ms;       // ms since the last dribble move (right stick flick)
 int mid_mode;      // 1 = mid-range shots (distance changes the timing)
-int T[36];         // T[preset*4 + type]
+int T[32];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
 int ping;          // one offset for ALL types, for lag (ms, -150..300)
 
@@ -74,7 +74,7 @@ int ping;          // one offset for ALL types, for lag (ms, -150..300)
 // START POINTS ONLY. Tune them in the lab.
 init {
     enabled = AUTO_GREEN;
-    preset  = 8;     // starts on the 6'8 SG Zach LaVine preset
+    preset  = 2;     // starts on the 6'8 SG preset (Ray Allen shots, LaVine go-to)
     drib_mode = TRUE;
     drib_ms   = 5000;
 
@@ -96,9 +96,6 @@ init {
     //     (catch and shoot 560, jump shot 680, turbo fade 770).
     //     Compare it against preset 2 or 3 in the lab.
     T[28] = 560;  T[29] = 680;  T[30] = 680;  T[31] = 770;
-    // 8 = 6'8 SG - ZACH LAVINE JUMPER (YOUR GO-TO, default)
-    //     quick release, so a bit shorter than the Ray Allen preset
-    T[32] = 520;  T[33] = 550;  T[34] = 550;  T[35] = 610;
 }
 
 function start_shot(stick, force_goto) {
