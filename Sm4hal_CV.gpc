@@ -7,7 +7,7 @@
 // SHOT TYPES (picked automatically when you shoot):
 //   TURBO FADE = L2 held (L2 + shoot, the fadeaway)
 //   GO-TO      = go-to mode is on
-//   MOVING     = left stick pushed
+//   MOVING     = left stick pushed, OR you just did a dribble move (right stick flick)
 //   STANDSTILL = everything else
 // =====================================================
 // MENU: press L2 + OPTIONS to open it. Press L2 + OPTIONS again to close it.
@@ -21,6 +21,7 @@
 //   SQUARE             = DEEP mode on / off (behind half court, releases 40 ms later)
 //   CIRCLE             = Square auto green on / off (right stick always works)
 //   R2                 = tired mode on / off (low stamina, releases 20 ms later)
+//   TOUCHPAD           = off-dribble mode on / off (shots right after a dribble move use MOVING timing)
 // PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen (default),
 //          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big,
 //          7 TEST (numbers from other scripts)
@@ -42,6 +43,8 @@ define TYPES    = 4;
 define STICK_ON = 80;     // right stick must pass this to count as a shot
 define MOVE_ON  = 40;     // left stick amount that counts as "moving"
 define FADE_ON  = 50;     // L2 amount that counts as a turbo fade
+define DRIB_WIN = 900;    // ms after a dribble move that still counts as off the dribble
+define DRIB_ON  = 60;     // right stick flick size that counts as a dribble move
 
 int enabled;
 int menu_open;     // 1 = settings menu is open
@@ -57,6 +60,8 @@ int rs_prev;
 int sq_auto;       // 1 = Square also auto greens (default 0, stick only)
 int deep_mode;     // 1 = deep range (half court and back)
 int tired;         // 1 = low stamina mode, release a bit later
+int drib_mode;     // 1 = shots right after a dribble move use MOVING timing
+int drib_ms;       // ms since the last dribble move (right stick flick)
 int mid_mode;      // 1 = mid-range shots (distance changes the timing)
 int T[32];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
@@ -68,6 +73,8 @@ int ping;          // one offset for ALL types, for lag (ms, -150..300)
 init {
     enabled = AUTO_GREEN;
     preset  = 2;     // starts on the 6'8 SG Ray Allen preset
+    drib_mode = TRUE;
+    drib_ms   = 5000;
 
     // 0 = SMALL GUARD (5'9 - 6'4)
     T[0]  = 470;  T[1]  = 500;  T[2]  = 520;  T[3]  = 560;
@@ -93,6 +100,7 @@ function start_shot(stick) {
     int type;
     type = 0;
     if (abs(get_actual(PS5_LX)) + abs(get_actual(PS5_LY)) > MOVE_ON) type = 1;
+    if (drib_mode && drib_ms < DRIB_WIN) type = 1;
     if (goto_mode) type = 2;
     if (get_actual(PS5_L2) > FADE_ON) type = 3;
     last_type = type;
@@ -128,6 +136,7 @@ main {
         if (event_press(PS5_SQUARE))   { deep_mode = !deep_mode; if (deep_mode) mid_mode = FALSE; combo_run(Buzz); }
         if (event_press(PS5_CIRCLE))   { sq_auto = !sq_auto; combo_run(Buzz); }
         if (event_press(PS5_R2))       { tired = !tired; combo_run(Buzz); }
+        if (event_press(PS5_TOUCH))    { drib_mode = !drib_mode; combo_run(Buzz); }
         if (event_press(PS5_R3))    { if (ping < 300)  ping = ping + 5; combo_run(Buzz); }
         if (event_press(PS5_L3))    { if (ping > -150) ping = ping - 5; combo_run(Buzz); }
         if (event_press(PS5_RIGHT)) { preset = (preset + 1) % PRESETS; combo_run(Buzz); }
@@ -144,6 +153,16 @@ main {
     }
 
     if (enabled && !menu_open) {
+        // ---------- WATCH FOR DRIBBLE MOVES ----------
+        // a right stick flick (sideways or up, never down) = dribble move
+        if (!shooting && !blocking) {
+            if ((abs(get_actual(PS5_RX)) > DRIB_ON && get_actual(PS5_RY) < STICK_ON) || get_actual(PS5_RY) < -DRIB_ON) {
+                drib_ms = 0;
+            } else if (drib_ms < 5000) {
+                drib_ms = drib_ms + get_rtime();
+            }
+        }
+
         // ---------- START A SHOT ----------
         if (!shooting && !blocking) {
             if (get_actual(PS5_RY) > STICK_ON && rs_prev <= STICK_ON) {
