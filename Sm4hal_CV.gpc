@@ -18,6 +18,7 @@
 //   R3 / L3            = +5 / -5 ms PING DELAY (moves every shot type at once)
 //   TRIANGLE           = mid-range mode on / off (shorter shots, a bit earlier)
 //   CIRCLE             = Square auto green on / off (right stick always works)
+//   R2                 = tired mode on / off (low stamina, releases 20 ms later)
 // PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen (default),
 //          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big,
 //          7 TEST (numbers from other scripts)
@@ -33,6 +34,7 @@ define AUTO_GREEN = TRUE;
 define SHOT_BTN = PS5_SQUARE;
 define PRESETS  = 8;
 define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
+define TIRED_OFF = 20;    // ms added when tired mode is on (low stamina = slower shot)
 define TYPES    = 4;
 define STICK_ON = 80;     // right stick must pass this to count as a shot
 define MOVE_ON  = 40;     // left stick amount that counts as "moving"
@@ -49,6 +51,7 @@ int target;
 int via_stick;
 int rs_prev;
 int sq_auto;       // 1 = Square also auto greens (default 0, stick only)
+int tired;         // 1 = low stamina mode, release a bit later
 int mid_mode;      // 1 = mid-range shots (distance changes the timing)
 int T[32];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
@@ -90,6 +93,7 @@ function start_shot(stick) {
     last_type = type;
     target    = T[preset * TYPES + type] + trim[type] + ping;
     if (mid_mode) target = target + MID_OFF;
+    if (tired)    target = target + TIRED_OFF;
     timer     = 0;
     via_stick = stick;
     shooting  = TRUE;
@@ -102,11 +106,12 @@ main {
         set_val(PS5_LEFT, 0); set_val(PS5_RIGHT, 0);
         set_val(PS5_L1, 0);   set_val(PS5_R1, 0);
         set_val(PS5_L3, 0);   set_val(PS5_R3, 0);
-        set_val(PS5_TRIANGLE, 0); set_val(PS5_CIRCLE, 0);
+        set_val(PS5_TRIANGLE, 0); set_val(PS5_CIRCLE, 0); set_val(PS5_R2, 0);
         set_val(PS5_TOUCH, 0);
 
         if (event_press(PS5_TRIANGLE)) { mid_mode = !mid_mode; combo_run(Buzz); }
         if (event_press(PS5_CIRCLE))   { sq_auto = !sq_auto; combo_run(Buzz); }
+        if (event_press(PS5_R2))       { tired = !tired; combo_run(Buzz); }
         if (event_press(PS5_R3))    { if (ping < 300)  ping = ping + 5; combo_run(Buzz); }
         if (event_press(PS5_L3))    { if (ping > -150) ping = ping - 5; combo_run(Buzz); }
         if (event_press(PS5_RIGHT)) { preset = (preset + 1) % PRESETS; combo_run(Buzz); }
@@ -137,7 +142,7 @@ main {
         if (shooting) {
             timer = timer + get_rtime();
             if (timer < target) {
-                if (via_stick) set_val(PS5_RY, 100);
+                if (via_stick) { set_val(PS5_RY, 100); set_val(PS5_RX, 0); }   // dead straight down
                 else           set_val(SHOT_BTN, 100);
             } else {
                 shooting = FALSE;
