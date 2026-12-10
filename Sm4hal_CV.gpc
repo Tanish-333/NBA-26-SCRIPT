@@ -6,7 +6,7 @@
 //
 // SHOT TYPES (picked automatically when you shoot):
 //   TURBO FADE = L2 held (L2 + shoot, the fadeaway)
-//   GO-TO      = go-to mode is on
+//   GO-TO      = go-to mode is on (the 6'8 presets use Zach LaVine go-to timing)
 //   MOVING     = left stick pushed, OR you just did a dribble move (right stick flick)
 //   STANDSTILL = everything else
 // =====================================================
@@ -81,9 +81,9 @@ init {
     // 1 = COMBO GUARD (6'5 - 6'7)
     T[4]  = 520;  T[5]  = 550;  T[6]  = 570;  T[7]  = 610;
     // 2 = 6'8 SG - RAY ALLEN BASED JUMPER (YOUR BUILD, 185 lbs)
-    T[8]  = 540;  T[9]  = 570;  T[10] = 590;  T[11] = 630;
+    T[8]  = 540;  T[9]  = 570;  T[10] = 550;  T[11] = 630;   // T[10] = LaVine go-to (quick release)
     // 3 = 6'8 SG - LUKA / KD BLEND (70/30), high release point
-    T[12] = 560;  T[13] = 590;  T[14] = 610;  T[15] = 650;
+    T[12] = 560;  T[13] = 590;  T[14] = 570;  T[15] = 650;   // T[14] = LaVine go-to
     // 4 = WING / FORWARD (6'9 - 6'10)
     T[16] = 560;  T[17] = 590;  T[18] = 610;  T[19] = 650;
     // 5 = STRETCH BIG (6'11 - 7'0)
