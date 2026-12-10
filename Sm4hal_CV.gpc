@@ -23,7 +23,8 @@
 //   R2                 = tired mode on / off (low stamina, releases 20 ms later)
 // PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen (default),
 //          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big,
-//          7 TEST (numbers from other scripts)
+//          7 TEST (numbers from other scripts),
+//          8 6'8 SG Paul George, 9 6'8 SG Devin Booker, 10 6'8 SG Lonzo Ball
 // 1 short buzz = changed. 1 long buzz = script turned off.
 // =====================================================
 
@@ -34,7 +35,7 @@
 define AUTO_GREEN = TRUE;
 
 define SHOT_BTN = PS5_SQUARE;
-define PRESETS  = 8;
+define PRESETS  = 11;
 define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
 define DEEP_OFF  = 40;    // ms added in deep mode (behind half court, longer shot)
 define TIRED_OFF = 20;    // ms added when tired mode is on (low stamina = slower shot)
@@ -58,7 +59,7 @@ int sq_auto;       // 1 = Square also auto greens (default 0, stick only)
 int deep_mode;     // 1 = deep range (half court and back)
 int tired;         // 1 = low stamina mode, release a bit later
 int mid_mode;      // 1 = mid-range shots (distance changes the timing)
-int T[32];         // T[preset*4 + type]
+int T[44];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
 int ping;          // one offset for ALL types, for lag (ms, -150..300)
 
@@ -87,6 +88,14 @@ init {
     //     (catch and shoot 560, jump shot 680, turbo fade 770).
     //     Compare it against preset 2 or 3 in the lab.
     T[28] = 560;  T[29] = 680;  T[30] = 680;  T[31] = 770;
+    // 8 = 6'8 SG - PAUL GEORGE JUMPER
+    // 9 = 6'8 SG - DEVIN BOOKER JUMPER
+    // 10 = 6'8 SG - LONZO BALL JUMPER
+    // No timing data exists for these, so all three start on the same numbers
+    // as preset 2. Tune each one in the lab so they keep their own times.
+    T[32] = 540;  T[33] = 570;  T[34] = 590;  T[35] = 630;
+    T[36] = 540;  T[37] = 570;  T[38] = 590;  T[39] = 630;
+    T[40] = 540;  T[41] = 570;  T[42] = 590;  T[43] = 630;
 }
 
 function start_shot(stick) {
