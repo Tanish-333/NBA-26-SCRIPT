@@ -1,6 +1,7 @@
 // =====================================================
 // Sm4hal - NBA 2K26 Auto Green - Cronus Zen (PS5)
-// Shoot with SQUARE or the RIGHT STICK (down).
+// TO AUTO GREEN: push the RIGHT STICK DOWN and hold it.
+// (Square auto green is OFF by default, turn it on in the menu.)
 // The script holds the shot and lets go at the time you set.
 //
 // SHOT TYPES (picked automatically when you shoot):
@@ -16,6 +17,7 @@
 //   R1                 = whole script on / off (use on defense)
 //   R3 / L3            = +5 / -5 ms PING DELAY (moves every shot type at once)
 //   TRIANGLE           = mid-range mode on / off (shorter shots, a bit earlier)
+//   CIRCLE             = Square auto green on / off (right stick always works)
 // PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG (default), 3 wing,
 //          4 stretch big, 5 big
 // 1 short buzz = changed. 1 long buzz = script turned off.
@@ -39,6 +41,7 @@ int timer;
 int target;
 int via_stick;
 int rs_prev;
+int sq_auto;       // 1 = Square also auto greens (default 0, stick only)
 int mid_mode;      // 1 = mid-range shots (distance changes the timing)
 int T[24];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
@@ -86,10 +89,11 @@ main {
         set_val(PS5_LEFT, 0); set_val(PS5_RIGHT, 0);
         set_val(PS5_L1, 0);   set_val(PS5_R1, 0);
         set_val(PS5_L3, 0);   set_val(PS5_R3, 0);
-        set_val(PS5_TRIANGLE, 0);
+        set_val(PS5_TRIANGLE, 0); set_val(PS5_CIRCLE, 0);
         set_val(PS5_TOUCH, 0);
 
         if (event_press(PS5_TRIANGLE)) { mid_mode = !mid_mode; combo_run(Buzz); }
+        if (event_press(PS5_CIRCLE))   { sq_auto = !sq_auto; combo_run(Buzz); }
         if (event_press(PS5_R3))    { if (ping < 300)  ping = ping + 5; combo_run(Buzz); }
         if (event_press(PS5_L3))    { if (ping > -150) ping = ping - 5; combo_run(Buzz); }
         if (event_press(PS5_RIGHT)) { preset = (preset + 1) % PRESETS; combo_run(Buzz); }
@@ -108,10 +112,10 @@ main {
     if (enabled) {
         // ---------- START A SHOT ----------
         if (!shooting && !blocking) {
-            if (event_press(SHOT_BTN)) {
-                start_shot(FALSE);
-            } else if (get_actual(PS5_RY) > STICK_ON && rs_prev <= STICK_ON) {
+            if (get_actual(PS5_RY) > STICK_ON && rs_prev <= STICK_ON) {
                 start_shot(TRUE);
+            } else if (sq_auto && event_press(SHOT_BTN)) {
+                start_shot(FALSE);
             }
         }
         rs_prev = get_actual(PS5_RY);
