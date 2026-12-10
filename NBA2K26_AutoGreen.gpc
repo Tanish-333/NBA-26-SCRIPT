@@ -15,11 +15,15 @@
 //   L1                 = go-to mode on / off
 //   R1                 = whole script on / off (use on defense)
 //   R3 / L3            = +5 / -5 ms PING DELAY (moves every shot type at once)
+//   TRIANGLE           = mid-range mode on / off (shorter shots, a bit earlier)
+// PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG (default), 3 wing,
+//          4 stretch big, 5 big
 // 1 short buzz = changed. 1 long buzz = script turned off.
 // =====================================================
 
 define SHOT_BTN = PS5_SQUARE;
-define PRESETS  = 5;
+define PRESETS  = 6;
+define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
 define TYPES    = 4;
 define STICK_ON = 80;     // right stick must pass this to count as a shot
 define MOVE_ON  = 40;     // left stick amount that counts as "moving"
@@ -35,7 +39,8 @@ int timer;
 int target;
 int via_stick;
 int rs_prev;
-int T[20];         // T[preset*4 + type]
+int mid_mode;      // 1 = mid-range shots (distance changes the timing)
+int T[24];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
 int ping;          // one offset for ALL types, for lag (ms, -150..300)
 
@@ -44,17 +49,20 @@ int ping;          // one offset for ALL types, for lag (ms, -150..300)
 // START POINTS ONLY. Tune them in the lab.
 init {
     enabled = TRUE;
+    preset  = 2;     // starts on the 6'8 SG preset
 
-    // 0 = SMALL GUARD (5'10 - 6'3)
+    // 0 = SMALL GUARD (5'9 - 6'4)
     T[0]  = 470;  T[1]  = 500;  T[2]  = 520;  T[3]  = 560;
-    // 1 = TALL GUARD (6'4 - 6'8)
+    // 1 = COMBO GUARD (6'5 - 6'7)
     T[4]  = 520;  T[5]  = 550;  T[6]  = 570;  T[7]  = 610;
-    // 2 = WING (6'7 - 6'9)
-    T[8]  = 560;  T[9]  = 590;  T[10] = 610;  T[11] = 650;
-    // 3 = STRETCH BIG
-    T[12] = 600;  T[13] = 630;  T[14] = 650;  T[15] = 690;
-    // 4 = BIG
-    T[16] = 640;  T[17] = 670;  T[18] = 690;  T[19] = 730;
+    // 2 = 6'8 SG (YOUR BUILD, 185 lbs)
+    T[8]  = 540;  T[9]  = 570;  T[10] = 590;  T[11] = 630;
+    // 3 = WING / FORWARD (6'9 - 6'10)
+    T[12] = 560;  T[13] = 590;  T[14] = 610;  T[15] = 650;
+    // 4 = STRETCH BIG (6'11 - 7'0)
+    T[16] = 600;  T[17] = 630;  T[18] = 650;  T[19] = 690;
+    // 5 = BIG (7'1+)
+    T[20] = 640;  T[21] = 670;  T[22] = 690;  T[23] = 730;
 }
 
 function start_shot(stick) {
@@ -65,6 +73,7 @@ function start_shot(stick) {
     if (get_actual(PS5_L2) > FADE_ON) type = 3;
     last_type = type;
     target    = T[preset * TYPES + type] + trim[type] + ping;
+    if (mid_mode) target = target + MID_OFF;
     timer     = 0;
     via_stick = stick;
     shooting  = TRUE;
@@ -77,8 +86,10 @@ main {
         set_val(PS5_LEFT, 0); set_val(PS5_RIGHT, 0);
         set_val(PS5_L1, 0);   set_val(PS5_R1, 0);
         set_val(PS5_L3, 0);   set_val(PS5_R3, 0);
+        set_val(PS5_TRIANGLE, 0);
         set_val(PS5_TOUCH, 0);
 
+        if (event_press(PS5_TRIANGLE)) { mid_mode = !mid_mode; combo_run(Buzz); }
         if (event_press(PS5_R3))    { if (ping < 300)  ping = ping + 5; combo_run(Buzz); }
         if (event_press(PS5_L3))    { if (ping > -150) ping = ping - 5; combo_run(Buzz); }
         if (event_press(PS5_RIGHT)) { preset = (preset + 1) % PRESETS; combo_run(Buzz); }
