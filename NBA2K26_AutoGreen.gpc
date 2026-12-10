@@ -1,0 +1,108 @@
+// =====================================================
+// NBA 2K26 AUTO GREEN - Cronus Zen (PS5)
+// Shoot with SQUARE or the RIGHT STICK (down).
+// The script holds the shot and lets go at the time you set.
+// =====================================================
+// MENU: hold TOUCHPAD, then
+//   D-pad LEFT / RIGHT = change build preset
+//   D-pad UP / DOWN    = +1 / -1 ms timing trim (live tuning)
+//   L1                 = turn "Go-To shot" mode on / off
+// A short buzz confirms every change.
+// =====================================================
+
+define SHOT_BTN = PS5_SQUARE;
+define PRESETS  = 5;
+define STICK_ON = 80;     // right stick must pass this to count as a shot
+define MOVE_ON  = 40;     // left stick amount that counts as "moving"
+
+int preset;        // 0..4, see list below
+int goto_mode;     // 1 = use go-to shot times
+int trim;          // live offset added to every time (ms)
+int shooting;
+int blocking;
+int timer;
+int target;
+int via_stick;
+int rs_prev;
+int T[15];         // T[preset*3 + type]  type: 0 standstill, 1 moving, 2 go-to
+
+// ---------- TIMES IN MS (hold time before release) ----------
+// START POINTS ONLY. Tune them in the lab (see notes).
+init {
+    // 0 = SMALL GUARD (5'10 - 6'3)
+    T[0]  = 470;  T[1]  = 500;  T[2]  = 520;
+    // 1 = TALL GUARD (6'4 - 6'8)
+    T[3]  = 520;  T[4]  = 550;  T[5]  = 570;
+    // 2 = WING (6'7 - 6'9)
+    T[6]  = 560;  T[7]  = 590;  T[8]  = 610;
+    // 3 = STRETCH BIG
+    T[9]  = 600;  T[10] = 630;  T[11] = 650;
+    // 4 = BIG
+    T[12] = 640;  T[13] = 670;  T[14] = 690;
+}
+
+function start_shot(stick) {
+    int type;
+    type = 0;
+    if (abs(get_actual(PS5_LX)) + abs(get_actual(PS5_LY)) > MOVE_ON) type = 1;
+    if (goto_mode) type = 2;
+    target    = T[preset * 3 + type] + trim;
+    timer     = 0;
+    via_stick = stick;
+    shooting  = TRUE;
+}
+
+main {
+    // ---------- MENU ----------
+    if (get_actual(PS5_TOUCH)) {
+        set_val(PS5_UP, 0);   set_val(PS5_DOWN, 0);
+        set_val(PS5_LEFT, 0); set_val(PS5_RIGHT, 0);
+        set_val(PS5_L1, 0);   set_val(PS5_TOUCH, 0);
+
+        if (event_press(PS5_RIGHT)) { preset = (preset + 1) % PRESETS; combo_run(Buzz); }
+        if (event_press(PS5_LEFT))  { preset = (preset + PRESETS - 1) % PRESETS; combo_run(Buzz); }
+        if (event_press(PS5_UP))    { if (trim < 80)  trim = trim + 1; combo_run(Buzz); }
+        if (event_press(PS5_DOWN))  { if (trim > -80) trim = trim - 1; combo_run(Buzz); }
+        if (event_press(PS5_L1))    { goto_mode = !goto_mode; combo_run(Buzz); }
+    }
+
+    // ---------- START A SHOT ----------
+    if (!shooting && !blocking) {
+        if (event_press(SHOT_BTN)) {
+            start_shot(FALSE);
+        } else if (get_actual(PS5_RY) > STICK_ON && rs_prev <= STICK_ON) {
+            start_shot(TRUE);
+        }
+    }
+    rs_prev = get_actual(PS5_RY);
+
+    // ---------- HOLD, THEN RELEASE ----------
+    if (shooting) {
+        timer = timer + get_rtime();
+        if (timer < target) {
+            if (via_stick) set_val(PS5_RY, 100);
+            else           set_val(SHOT_BTN, 100);
+        } else {
+            shooting = FALSE;
+            blocking = TRUE;      // ignore the button until you let go
+        }
+    }
+
+    // ---------- WAIT FOR YOU TO LET GO ----------
+    if (blocking) {
+        if (via_stick) set_val(PS5_RY, 0);
+        else           set_val(SHOT_BTN, 0);
+
+        if (via_stick) {
+            if (get_actual(PS5_RY) < 20) blocking = FALSE;
+        } else {
+            if (!get_actual(SHOT_BTN)) blocking = FALSE;
+        }
+    }
+}
+
+combo Buzz {
+    set_rumble(RUMBLE_A, 100);
+    wait(120);
+    reset_rumble();
+}
