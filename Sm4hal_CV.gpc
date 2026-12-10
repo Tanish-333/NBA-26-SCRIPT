@@ -1,8 +1,8 @@
 // =====================================================
 // Sm4hal CV - NBA 2K26 Auto Green - Cronus Zen (PS5)
-// TO AUTO GREEN: push the RIGHT STICK DOWN and hold it.
+// TO AUTO GREEN: press the RIGHT STICK IN (R3 click) once.
+// The script takes the shot and lets go at the time you set.
 // (Square auto green is OFF by default, turn it on in the menu.)
-// The script holds the shot and lets go at the time you set.
 //
 // SHOT TYPES (picked automatically when you shoot):
 //   TURBO FADE = L2 held (L2 + shoot, the fadeaway)
@@ -19,7 +19,7 @@
 //   R3 / L3            = +5 / -5 ms PING DELAY (moves every shot type at once)
 //   TRIANGLE           = mid-range mode on / off (shorter shots, a bit earlier)
 //   SQUARE             = DEEP mode on / off (behind half court, releases 40 ms later)
-//   CIRCLE             = Square auto green on / off (right stick always works)
+//   CIRCLE             = Square auto green on / off (R3 always works)
 //   R2                 = tired mode on / off (low stamina, releases 20 ms later)
 //   TOUCHPAD           = off-dribble mode on / off (shots right after a dribble move use MOVING timing)
 // PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen,
@@ -35,12 +35,13 @@
 define AUTO_GREEN = TRUE;
 
 define SHOT_BTN = PS5_SQUARE;
+define OUT_STICK = TRUE;   // TRUE = script shoots with the right stick (pro stick). FALSE = script shoots with Square.
 define PRESETS  = 9;
 define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
 define DEEP_OFF  = 40;    // ms added in deep mode (behind half court, longer shot)
 define TIRED_OFF = 20;    // ms added when tired mode is on (low stamina = slower shot)
 define TYPES    = 4;
-define STICK_ON = 80;     // right stick must pass this to count as a shot
+define STICK_ON = 80;     // right stick amount used for dribble flick checks
 define MOVE_ON  = 40;     // left stick amount that counts as "moving"
 define FADE_ON  = 50;     // L2 amount that counts as a turbo fade
 define DRIB_WIN = 900;    // ms after a dribble move that still counts as off the dribble
@@ -166,10 +167,12 @@ main {
             }
         }
 
+        set_val(PS5_R3, 0);   // the game never sees the R3 click
+
         // ---------- START A SHOT ----------
         if (!shooting && !blocking) {
-            if (get_actual(PS5_RY) > STICK_ON && rs_prev <= STICK_ON) {
-                start_shot(TRUE);
+            if (event_press(PS5_R3)) {
+                start_shot(OUT_STICK);
             } else if (sq_auto && event_press(SHOT_BTN)) {
                 start_shot(FALSE);
             }
