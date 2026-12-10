@@ -18,13 +18,13 @@
 //   R3 / L3            = +5 / -5 ms PING DELAY (moves every shot type at once)
 //   TRIANGLE           = mid-range mode on / off (shorter shots, a bit earlier)
 //   CIRCLE             = Square auto green on / off (right stick always works)
-// PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG (default), 3 wing,
-//          4 stretch big, 5 big
+// PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen (default),
+//          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big
 // 1 short buzz = changed. 1 long buzz = script turned off.
 // =====================================================
 
 define SHOT_BTN = PS5_SQUARE;
-define PRESETS  = 6;
+define PRESETS  = 7;
 define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
 define TYPES    = 4;
 define STICK_ON = 80;     // right stick must pass this to count as a shot
@@ -43,7 +43,7 @@ int via_stick;
 int rs_prev;
 int sq_auto;       // 1 = Square also auto greens (default 0, stick only)
 int mid_mode;      // 1 = mid-range shots (distance changes the timing)
-int T[24];         // T[preset*4 + type]
+int T[28];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
 int ping;          // one offset for ALL types, for lag (ms, -150..300)
 
@@ -52,20 +52,22 @@ int ping;          // one offset for ALL types, for lag (ms, -150..300)
 // START POINTS ONLY. Tune them in the lab.
 init {
     enabled = TRUE;
-    preset  = 2;     // starts on the 6'8 SG preset
+    preset  = 2;     // starts on the 6'8 SG Ray Allen preset
 
     // 0 = SMALL GUARD (5'9 - 6'4)
     T[0]  = 470;  T[1]  = 500;  T[2]  = 520;  T[3]  = 560;
     // 1 = COMBO GUARD (6'5 - 6'7)
     T[4]  = 520;  T[5]  = 550;  T[6]  = 570;  T[7]  = 610;
-    // 2 = 6'8 SG (YOUR BUILD, 185 lbs)
+    // 2 = 6'8 SG - RAY ALLEN BASED JUMPER (YOUR BUILD, 185 lbs)
     T[8]  = 540;  T[9]  = 570;  T[10] = 590;  T[11] = 630;
-    // 3 = WING / FORWARD (6'9 - 6'10)
+    // 3 = 6'8 SG - LUKA / KD BLEND (70/30), high release point
     T[12] = 560;  T[13] = 590;  T[14] = 610;  T[15] = 650;
-    // 4 = STRETCH BIG (6'11 - 7'0)
-    T[16] = 600;  T[17] = 630;  T[18] = 650;  T[19] = 690;
-    // 5 = BIG (7'1+)
-    T[20] = 640;  T[21] = 670;  T[22] = 690;  T[23] = 730;
+    // 4 = WING / FORWARD (6'9 - 6'10)
+    T[16] = 560;  T[17] = 590;  T[18] = 610;  T[19] = 650;
+    // 5 = STRETCH BIG (6'11 - 7'0)
+    T[20] = 600;  T[21] = 630;  T[22] = 650;  T[23] = 690;
+    // 6 = BIG (7'1+)
+    T[24] = 640;  T[25] = 670;  T[26] = 690;  T[27] = 730;
 }
 
 function start_shot(stick) {
