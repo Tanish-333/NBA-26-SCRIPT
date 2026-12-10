@@ -5,7 +5,7 @@
 // The script holds the shot and lets go at the time you set.
 //
 // SHOT TYPES (picked automatically when you shoot):
-//   FADE       = L2 held (L2 + Square fadeaway)
+//   TURBO FADE = L2 held (L2 + shoot, the fadeaway)
 //   GO-TO      = go-to mode is on
 //   MOVING     = left stick pushed
 //   STANDSTILL = everything else
@@ -29,7 +29,7 @@ define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
 define TYPES    = 4;
 define STICK_ON = 80;     // right stick must pass this to count as a shot
 define MOVE_ON  = 40;     // left stick amount that counts as "moving"
-define FADE_ON  = 50;     // L2 amount that counts as a fade
+define FADE_ON  = 50;     // L2 amount that counts as a turbo fade
 
 int enabled;
 int preset;        // 0..4, see the list in init
@@ -48,7 +48,7 @@ int trim[4];       // live offset per type (ms)
 int ping;          // one offset for ALL types, for lag (ms, -150..300)
 
 // ---------- TIMES IN MS (hold time before release) ----------
-// order per build: standstill, moving, go-to, fade
+// order per build: standstill, moving, go-to, turbo fade
 // START POINTS ONLY. Tune them in the lab.
 init {
     enabled = TRUE;
