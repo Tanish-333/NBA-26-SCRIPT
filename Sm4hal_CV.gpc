@@ -1,6 +1,7 @@
 // =====================================================
 // Sm4hal CV - NBA 2K26 Auto Green - Cronus Zen (PS5)
 // TO AUTO GREEN: press the RIGHT STICK IN (R3 click) once.
+// TO AUTO GREEN YOUR GO-TO SHOT: click D-PAD DOWN once.
 // The script takes the shot and lets go at the time you set.
 // (Square auto green is OFF by default, turn it on in the menu.)
 //
@@ -100,12 +101,12 @@ init {
     T[32] = 520;  T[33] = 550;  T[34] = 550;  T[35] = 610;
 }
 
-function start_shot(stick) {
+function start_shot(stick, force_goto) {
     int type;
     type = 0;
     if (abs(get_actual(PS5_LX)) + abs(get_actual(PS5_LY)) > MOVE_ON) type = 1;
     if (drib_mode && drib_ms < DRIB_WIN) type = 1;
-    if (goto_mode) type = 2;
+    if (goto_mode || force_goto) type = 2;
     if (get_actual(PS5_L2) > FADE_ON) type = 3;
     last_type = type;
     target    = T[preset * TYPES + type] + trim[type] + ping;
@@ -168,13 +169,16 @@ main {
         }
 
         set_val(PS5_R3, 0);   // the game never sees the R3 click
+        set_val(PS5_DOWN, 0); // or the D-pad down click
 
         // ---------- START A SHOT ----------
         if (!shooting && !blocking) {
-            if (event_press(PS5_R3)) {
-                start_shot(OUT_STICK);
+            if (event_press(PS5_DOWN)) {
+                start_shot(OUT_STICK, TRUE);     // D-pad down = GO-TO shot
+            } else if (event_press(PS5_R3)) {
+                start_shot(OUT_STICK, FALSE);
             } else if (sq_auto && event_press(SHOT_BTN)) {
-                start_shot(FALSE);
+                start_shot(FALSE, FALSE);
             }
         }
         rs_prev = get_actual(PS5_RY);
