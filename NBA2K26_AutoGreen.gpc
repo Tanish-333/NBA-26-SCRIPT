@@ -14,6 +14,7 @@
 //   D-pad UP / DOWN    = +1 / -1 ms for the LAST shot type you took
 //   L1                 = go-to mode on / off
 //   R1                 = whole script on / off (use on defense)
+//   R3 / L3            = +5 / -5 ms PING DELAY (moves every shot type at once)
 // 1 short buzz = changed. 1 long buzz = script turned off.
 // =====================================================
 
@@ -36,6 +37,7 @@ int via_stick;
 int rs_prev;
 int T[20];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
+int ping;          // one offset for ALL types, for lag (ms, -150..300)
 
 // ---------- TIMES IN MS (hold time before release) ----------
 // order per build: standstill, moving, go-to, fade
@@ -62,7 +64,7 @@ function start_shot(stick) {
     if (goto_mode) type = 2;
     if (get_actual(PS5_L2) > FADE_ON) type = 3;
     last_type = type;
-    target    = T[preset * TYPES + type] + trim[type];
+    target    = T[preset * TYPES + type] + trim[type] + ping;
     timer     = 0;
     via_stick = stick;
     shooting  = TRUE;
@@ -74,8 +76,11 @@ main {
         set_val(PS5_UP, 0);   set_val(PS5_DOWN, 0);
         set_val(PS5_LEFT, 0); set_val(PS5_RIGHT, 0);
         set_val(PS5_L1, 0);   set_val(PS5_R1, 0);
+        set_val(PS5_L3, 0);   set_val(PS5_R3, 0);
         set_val(PS5_TOUCH, 0);
 
+        if (event_press(PS5_R3))    { if (ping < 300)  ping = ping + 5; combo_run(Buzz); }
+        if (event_press(PS5_L3))    { if (ping > -150) ping = ping - 5; combo_run(Buzz); }
         if (event_press(PS5_RIGHT)) { preset = (preset + 1) % PRESETS; combo_run(Buzz); }
         if (event_press(PS5_LEFT))  { preset = (preset + PRESETS - 1) % PRESETS; combo_run(Buzz); }
         if (event_press(PS5_UP))    { if (trim[last_type] < 80)  trim[last_type] = trim[last_type] + 1; combo_run(Buzz); }
