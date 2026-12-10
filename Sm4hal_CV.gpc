@@ -24,6 +24,12 @@
 // 1 short buzz = changed. 1 long buzz = script turned off.
 // =====================================================
 
+// ---------- MAIN SWITCH ----------
+// TRUE  = auto green is ON when the script loads
+// FALSE = auto green is OFF when the script loads
+// (you can also flip it any time in game: hold touchpad + R1)
+define AUTO_GREEN = TRUE;
+
 define SHOT_BTN = PS5_SQUARE;
 define PRESETS  = 8;
 define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
@@ -52,7 +58,7 @@ int ping;          // one offset for ALL types, for lag (ms, -150..300)
 // order per build: standstill, moving, go-to, turbo fade
 // START POINTS ONLY. Tune them in the lab.
 init {
-    enabled = TRUE;
+    enabled = AUTO_GREEN;
     preset  = 2;     // starts on the 6'8 SG Ray Allen preset
 
     // 0 = SMALL GUARD (5'9 - 6'4)
