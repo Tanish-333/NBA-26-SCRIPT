@@ -22,7 +22,7 @@
 //   CIRCLE             = Square auto green on / off (right stick always works)
 //   R2                 = tired mode on / off (low stamina, releases 20 ms later)
 //   TOUCHPAD           = off-dribble mode on / off (shots right after a dribble move use MOVING timing)
-// PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen (default),
+// PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen,
 //          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big,
 //          7 TEST (numbers from other scripts), 8 6'8 SG ZACH LAVINE (default)
 // 1 short buzz = changed. 1 long buzz = script turned off.
