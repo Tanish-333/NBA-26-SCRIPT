@@ -19,12 +19,13 @@
 //   TRIANGLE           = mid-range mode on / off (shorter shots, a bit earlier)
 //   CIRCLE             = Square auto green on / off (right stick always works)
 // PRESETS: 0 small guard, 1 combo guard, 2 6'8 SG Ray Allen (default),
-//          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big
+//          3 6'8 SG Luka/KD blend, 4 wing, 5 stretch big, 6 big,
+//          7 TEST (numbers from other scripts)
 // 1 short buzz = changed. 1 long buzz = script turned off.
 // =====================================================
 
 define SHOT_BTN = PS5_SQUARE;
-define PRESETS  = 7;
+define PRESETS  = 8;
 define MID_OFF  = -15;    // ms added when mid-range mode is on (shorter shots)
 define TYPES    = 4;
 define STICK_ON = 80;     // right stick must pass this to count as a shot
@@ -43,7 +44,7 @@ int via_stick;
 int rs_prev;
 int sq_auto;       // 1 = Square also auto greens (default 0, stick only)
 int mid_mode;      // 1 = mid-range shots (distance changes the timing)
-int T[28];         // T[preset*4 + type]
+int T[32];         // T[preset*4 + type]
 int trim[4];       // live offset per type (ms)
 int ping;          // one offset for ALL types, for lag (ms, -150..300)
 
@@ -68,6 +69,10 @@ init {
     T[20] = 600;  T[21] = 630;  T[22] = 650;  T[23] = 690;
     // 6 = BIG (7'1+)
     T[24] = 640;  T[25] = 670;  T[26] = 690;  T[27] = 730;
+    // 7 = TEST PRESET: numbers taken from other public scripts
+    //     (catch and shoot 560, jump shot 680, turbo fade 770).
+    //     Compare it against preset 2 or 3 in the lab.
+    T[28] = 560;  T[29] = 680;  T[30] = 680;  T[31] = 770;
 }
 
 function start_shot(stick) {
