@@ -10,7 +10,8 @@
 //   MOVING     = left stick pushed
 //   STANDSTILL = everything else
 // =====================================================
-// MENU: hold TOUCHPAD, then
+// MENU: press L2 + OPTIONS to open it. Press L2 + OPTIONS again to close it.
+// While it is open, auto green is paused and these buttons change settings:
 //   D-pad LEFT / RIGHT = change build preset
 //   D-pad UP / DOWN    = +1 / -1 ms for the LAST shot type you took
 //   L1                 = go-to mode on / off
@@ -29,7 +30,7 @@
 // ---------- MAIN SWITCH ----------
 // TRUE  = auto green is ON when the script loads
 // FALSE = auto green is OFF when the script loads
-// (you can also flip it any time in game: hold touchpad + R1)
+// (you can also flip it any time in game: open the menu, then R1)
 define AUTO_GREEN = TRUE;
 
 define SHOT_BTN = PS5_SQUARE;
@@ -43,6 +44,7 @@ define MOVE_ON  = 40;     // left stick amount that counts as "moving"
 define FADE_ON  = 50;     // L2 amount that counts as a turbo fade
 
 int enabled;
+int menu_open;     // 1 = settings menu is open
 int preset;        // 0..4, see the list in init
 int goto_mode;
 int last_type;     // the type you shot last, trim edits this one
@@ -104,14 +106,23 @@ function start_shot(stick) {
 }
 
 main {
+    // ---------- OPEN / CLOSE THE MENU: L2 + OPTIONS ----------
+    if (get_actual(PS5_L2) > 50 || menu_open) set_val(PS5_OPTIONS, 0);
+    if (get_actual(PS5_L2) > 50 && event_press(PS5_OPTIONS)) {
+        menu_open = !menu_open;
+        shooting  = FALSE;
+        blocking  = FALSE;
+        combo_run(Buzz);
+    }
+
     // ---------- MENU ----------
-    if (get_actual(PS5_TOUCH)) {
+    if (menu_open) {
         set_val(PS5_UP, 0);   set_val(PS5_DOWN, 0);
         set_val(PS5_LEFT, 0); set_val(PS5_RIGHT, 0);
         set_val(PS5_L1, 0);   set_val(PS5_R1, 0);
         set_val(PS5_L3, 0);   set_val(PS5_R3, 0);
         set_val(PS5_TRIANGLE, 0); set_val(PS5_CIRCLE, 0); set_val(PS5_R2, 0); set_val(PS5_SQUARE, 0);
-        set_val(PS5_TOUCH, 0);
+        set_val(PS5_L2, 0);
 
         if (event_press(PS5_TRIANGLE)) { mid_mode = !mid_mode; if (mid_mode) deep_mode = FALSE; combo_run(Buzz); }
         if (event_press(PS5_SQUARE))   { deep_mode = !deep_mode; if (deep_mode) mid_mode = FALSE; combo_run(Buzz); }
@@ -132,12 +143,12 @@ main {
         }
     }
 
-    if (enabled) {
+    if (enabled && !menu_open) {
         // ---------- START A SHOT ----------
         if (!shooting && !blocking) {
             if (get_actual(PS5_RY) > STICK_ON && rs_prev <= STICK_ON) {
                 start_shot(TRUE);
-            } else if (sq_auto && event_press(SHOT_BTN) && !get_actual(PS5_TOUCH)) {
+            } else if (sq_auto && event_press(SHOT_BTN)) {
                 start_shot(FALSE);
             }
         }
